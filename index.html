@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BankBond</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --green: #3fb950;
+      --red: #f85149;
+      --text: #e6edf3;
+      --muted: #8b949e;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── AUTH ── */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(ellipse at 60% 20%, #1a2744 0%, #0d1117 60%);
+    }
+
+    .auth-logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.8rem;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    .auth-tagline {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    .auth-tabs {
+      display: flex;
+      background: var(--surface2);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 24px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      text-align: center;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted);
+      transition: all 0.2s;
+      border: none;
+      background: transparent;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+
+    .auth-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .auth-box h3 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      margin-bottom: 20px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+
+    .field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .field input {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .field input:focus { border-color: var(--accent); }
+
+    .btn {
+      padding: 11px 18px;
+      border-radius: 8px;
+      border: none;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { opacity: 0.85; }
+    .btn-full { width: 100%; }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-success { background: var(--green); color: #0d1117; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+    .auth-msg {
+      margin-top: 12px;
+      font-size: 0.85rem;
+      text-align: center;
+      min-height: 20px;
+    }
+    .auth-msg.error { color: var(--red); }
+    .auth-msg.success { color: var(--green); }
+
+    .hidden { display: none !important; }
+
+    /* ── APP ── */
+    #appScreen { display: none; min-height: 100vh; }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .topbar-brand {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.3rem;
+      color: var(--accent);
+    }
+
+    .topbar-account {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .logout-btn {
+      padding: 7px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .logout-btn:hover { border-color: var(--red); color: var(--red); }
+
+    .main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 20px 80px;
+    }
+
+    /* ── GRAND TOTAL ── */
+    .grand-card {
+      background: linear-gradient(135deg, #1a2744, #162032);
+      border: 1px solid #2a3a5c;
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .grand-card::before {
+      content: '₱';
+      position: absolute;
+      right: 16px;
+      top: 4px;
+      font-size: 7rem;
+      color: rgba(88,166,255,0.05);
+      font-family: 'DM Serif Display', serif;
+      pointer-events: none;
+    }
+
+    .grand-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .grand-total {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.8rem;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .grand-sub {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* ── ADD PERSON ── */
+    .add-person-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .add-person-row input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .add-person-row input:focus { border-color: var(--accent); }
+
+    /* ── PERSON CARD ── */
+    .person-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 20px;
+      overflow: hidden;
+      animation: fadeUp 0.3s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .person-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .person-header-left { display: flex; align-items: center; gap: 12px; }
+
+    .person-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a2d5a, #2a4a8a);
+      border: 1px solid #2a3a5c;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .person-name {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .person-total {
+      font-family: 'DM Serif Display', serif;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .person-total span {
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    .person-header-right { display: flex; gap: 8px; align-items: center; }
+
+    .del-person-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 5px 8px;
+      font-size: 0.8rem;
+      transition: all 0.2s;
+    }
+
+    .del-person-btn:hover { border-color: var(--red); color: var(--red); }
+
+    /* ── TRANSACTION INPUT ── */
+    .txn-input-row {
+      display: flex;
+      gap: 8px;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .txn-input-row input {
+      flex: 1;
+      min-width: 100px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 12px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .txn-input-row input:focus { border-color: var(--accent); }
+
+    .txn-desc-input {
+      flex: 2 !important;
+      min-width: 120px !important;
+    }
+
+    .btn-add-txn {
+      background: var(--green);
+      color: #0d1117;
+    }
+
+    .btn-sub-txn {
+      background: var(--red);
+      color: white;
+    }
+
+    /* ── TRANSACTION LOG ── */
+    .txn-list { padding: 8px 0; }
+
+    .txn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px;
+      transition: background 0.15s;
+    }
+
+    .txn-row:hover { background: rgba(255,255,255,0.02); }
+
+    .txn-left { display: flex; align-items: center; gap: 10px; }
+
+    .txn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .txn-dot.deposit { background: var(--green); }
+    .txn-dot.withdraw { background: var(--red); }
+
+    .txn-desc {
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+
+    .txn-right { display: flex; align-items: center; gap: 14px; }
+
+    .txn-date {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .txn-amount {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1rem;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .txn-amount.deposit { color: var(--green); }
+    .txn-amount.withdraw { color: var(--red); }
+
+    .txn-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.75rem;
+      padding: 3px 6px;
+      border-radius: 5px;
+      transition: all 0.2s;
+    }
+
+    .txn-del:hover { background: rgba(248,81,73,0.15); color: var(--red); }
+
+    .no-txn {
+      text-align: center;
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+
+    .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ── -->
+<div id="authScreen">
+  <div class="auth-logo">🏦 BankBond</div>
+  <div class="auth-tagline">Track shared funds, together.</div>
+
+  <div class="auth-tabs">
+    <button class="auth-tab active" id="tabLogin" onclick="switchTab('login')">Log In</button>
+    <button class="auth-tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+  </div>
+
+  <!-- LOGIN -->
+  <div class="auth-box" id="loginBox">
+    <h3>Welcome back</h3>
+    <div class="field">
+      <label>Account Name</label>
+      <input type="text" id="loginName" placeholder="e.g. BDO Family Account" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Password" />
+    </div>
+    <button class="btn btn-primary btn-full" onclick="login()">Log In</button>
+    <div class="auth-msg" id="loginMsg"></div>
+  </div>
+
+  <!-- SIGNUP -->
+  <div class="auth-box hidden" id="signupBox">
+    <h3>Create an account</h3>
+    <div class="field">
+      <label>Account Name</label>
+      <input type="text" id="signupName" placeholder="e.g. BDO Family Account" />
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input type="password" id="signupPass" placeholder="Choose a password" />
+    </div>
+    <div class="field">
+      <label>Confirm Password</label>
+      <input type="password" id="signupPass2" placeholder="Repeat password" />
+    </div>
+    <button class="btn btn-success btn-full" onclick="signup()">Create Account</button>
+    <div class="auth-msg" id="signupMsg"></div>
+  </div>
+</div>
+
+<!-- ── APP SCREEN ── -->
+<div id="appScreen">
+  <div class="topbar">
+    <div>
+      <div class="topbar-brand">🏦 BankBond</div>
+      <div class="topbar-account" id="topbarAccount"></div>
+    </div>
+    <button class="logout-btn" onclick="logout()">Log Out</button>
+  </div>
+
+  <div class="main">
+
+    <!-- Grand Total -->
+    <div class="grand-card">
+      <div class="grand-label">Total in Account</div>
+      <div class="grand-total" id="grandTotal">₱0.00</div>
+      <div class="grand-sub" id="grandSub">0 members</div>
+    </div>
+
+    <!-- Add Person -->
+    <div class="add-person-row">
+      <input type="text" id="newPersonName" placeholder="Add a person (e.g. Dennese)" />
+      <button class="btn btn-primary" onclick="addPerson()">+ Add Person</button>
+    </div>
+
+    <!-- Person Cards -->
+    <div id="peopleList">
+      <div class="empty-state">
+        <div class="icon">👥</div>
+        <p>No people added yet. Add the first one above!</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase compat -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+  firebase.initializeApp({
+    apiKey: "AIzaSyD_nirXJJdqJ3W2bqJnGWd4Z6OLQmdJQUQ",
+    authDomain: "bankbond.firebaseapp.com",
+    databaseURL: "https://bankbond-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "bankbond",
+    storageBucket: "bankbond.firebasestorage.app",
+    messagingSenderId: "616735828114",
+    appId: "1:616735828114:web:d17707503792a0d3761e4b"
+  });
+
+  const db = firebase.database();
+
+  let currentAccount = null;
+  let people = [];      // [{ name, transactions: [{type,amount,desc,date}] }]
+  let activeListener = null;
+
+  // ── utils ──
+  function accountKey(name) {
+    return name.trim().toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+  }
+
+  function fmt(n) {
+    return "₱" + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function nowDate() {
+    return new Date().toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" });
+  }
+
+  function setMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = "auth-msg " + (type || "");
+  }
+
+  function personTotal(person) {
+    return (person.transactions || []).reduce(function(s, t) {
+      return t.type === "deposit" ? s + t.amount : s - t.amount;
+    }, 0);
+  }
+
+  // ── auth tab ──
+  function switchTab(tab) {
+    document.getElementById("tabLogin").classList.toggle("active", tab === "login");
+    document.getElementById("tabSignup").classList.toggle("active", tab === "signup");
+    document.getElementById("loginBox").classList.toggle("hidden", tab !== "login");
+    document.getElementById("signupBox").classList.toggle("hidden", tab !== "signup");
+  }
+
+  // ── signup ──
+  async function signup() {
+    const name = document.getElementById("signupName").value.trim();
+    const pass = document.getElementById("signupPass").value;
+    const pass2 = document.getElementById("signupPass2").value;
+
+    if (!name) return setMsg("signupMsg", "Account name is required.", "error");
+    if (!pass)  return setMsg("signupMsg", "Password is required.", "error");
+    if (pass !== pass2) return setMsg("signupMsg", "Passwords do not match.", "error");
+    if (pass.length < 4) return setMsg("signupMsg", "Password must be at least 4 characters.", "error");
+
+    const key = accountKey(name);
+    if (!key) return setMsg("signupMsg", "Invalid account name.", "error");
+
+    const snap = await db.ref("accounts/" + key).get();
+    if (snap.exists()) return setMsg("signupMsg", "Account name already taken.", "error");
+
+    await db.ref("accounts/" + key).set({ displayName: name, password: pass, people: [] });
+    setMsg("signupMsg", "Account created! You can now log in.", "success");
+    document.getElementById("signupName").value = "";
+    document.getElementById("signupPass").value = "";
+    document.getElementById("signupPass2").value = "";
+  }
+
+  // ── login ──
+  async function login() {
+    const name = document.getElementById("loginName").value.trim();
+    const pass = document.getElementById("loginPass").value;
+
+    if (!name || !pass) return setMsg("loginMsg", "Fill in all fields.", "error");
+
+    const key = accountKey(name);
+    const snap = await db.ref("accounts/" + key).get();
+
+    if (!snap.exists()) return setMsg("loginMsg", "Account not found.", "error");
+    const data = snap.val();
+    if (data.password !== pass) return setMsg("loginMsg", "Incorrect password.", "error");
+
+    currentAccount = { key, displayName: data.displayName };
+    document.getElementById("topbarAccount").textContent = data.displayName;
+    document.getElementById("authScreen").style.display = "none";
+    document.getElementById("appScreen").style.display = "block";
+    document.getElementById("loginPass").value = "";
+    setMsg("loginMsg", "", "");
+    subscribe();
+  }
+
+  // ── logout ──
+  function logout() {
+    if (activeListener && currentAccount) {
+      db.ref("accounts/" + currentAccount.key + "/people").off("value", activeListener);
+      activeListener = null;
+    }
+    currentAccount = null;
+    people = [];
+    document.getElementById("appScreen").style.display = "none";
+    document.getElementById("authScreen").style.display = "flex";
+    document.getElementById("loginName").value = "";
+    render();
+  }
+
+  // ── subscribe ──
+  function subscribe() {
+    const r = db.ref("accounts/" + currentAccount.key + "/people");
+    activeListener = r.on("value", function(snap) {
+      people = [];
+      if (snap.exists()) {
+        const raw = snap.val();
+        if (Array.isArray(raw)) {
+          people = raw.filter(Boolean).map(function(p) {
+            return {
+              name: p.name || "Unknown",
+              transactions: Array.isArray(p.transactions)
+                ? p.transactions.filter(Boolean).map(function(t) {
+                    return {
+                      type: t.type || "deposit",
+                      amount: Number(t.amount) || 0,
+                      desc: t.desc || "",
+                      date: t.date || ""
+                    };
+                  })
+                : []
+            };
+          });
+        }
+      }
+      render();
+    });
+  }
+
+  async function save() {
+    await db.ref("accounts/" + currentAccount.key + "/people").set(people);
+  }
+
+  // ── add person ──
+  async function addPerson() {
+    const name = document.getElementById("newPersonName").value.trim();
+    if (!name) return alert("Enter a name.");
+    if (people.some(function(p) { return p.name.toLowerCase() === name.toLowerCase(); }))
+      return alert("Person already exists.");
+
+    people.push({ name: name, transactions: [] });
+    document.getElementById("newPersonName").value = "";
+    await save();
+  }
+
+  // ── delete person ──
+  async function deletePerson(idx) {
+    if (!confirm('Remove "' + people[idx].name + '" and all their transactions?')) return;
+    people.splice(idx, 1);
+    await save();
+  }
+
+  // ── add transaction ──
+  async function addTransaction(personIdx, type) {
+    const amtEl = document.getElementById("amt-" + personIdx);
+    const descEl = document.getElementById("desc-" + personIdx);
+    const amount = parseFloat(amtEl.value);
+    const desc = descEl.value.trim() || (type === "deposit" ? "Deposit" : "Withdrawal");
+
+    if (isNaN(amount) || amount <= 0) return alert("Enter a valid amount.");
+
+    const person = people[personIdx];
+
+    if (type === "withdraw") {
+      const bal = personTotal(person);
+      if (amount > bal) return alert("Insufficient balance for " + person.name + ".");
+    }
+
+    person.transactions.push({ type: type, amount: amount, desc: desc, date: nowDate() });
+    amtEl.value = "";
+    descEl.value = "";
+    await save();
+  }
+
+  // ── delete transaction ──
+  async function deleteTxn(personIdx, txnIdx) {
+    if (!confirm("Delete this transaction?")) return;
+    people[personIdx].transactions.splice(txnIdx, 1);
+    await save();
+  }
+
+  // ── render ──
+  function render() {
+    const grandTotal = people.reduce(function(s, p) { return s + personTotal(p); }, 0);
+    document.getElementById("grandTotal").textContent = fmt(grandTotal);
+    document.getElementById("grandSub").textContent =
+      people.length === 1 ? "1 member" : people.length + " members";
+
+    const list = document.getElementById("peopleList");
+
+    if (people.length === 0) {
+      list.innerHTML = '<div class="empty-state"><div class="icon">👥</div><p>No people added yet. Add the first one above!</p></div>';
+      return;
+    }
+
+    list.innerHTML = people.map(function(person, pi) {
+      const total = personTotal(person);
+      const txns = person.transactions;
+
+      const txnRows = txns.length === 0
+        ? '<div class="no-txn">No transactions yet.</div>'
+        : txns.map(function(t, ti) {
+            const sign = t.type === "deposit" ? "+" : "−";
+            return '<div class="txn-row">' +
+              '<div class="txn-left">' +
+                '<div class="txn-dot ' + t.type + '"></div>' +
+                '<div class="txn-desc">' + escHtml(t.desc) + '</div>' +
+              '</div>' +
+              '<div class="txn-right">' +
+                '<div class="txn-date">' + t.date + '</div>' +
+                '<div class="txn-amount ' + t.type + '">' + sign + fmt(t.amount) + '</div>' +
+                '<button class="txn-del" onclick="deleteTxn(' + pi + ',' + ti + ')">✕</button>' +
+              '</div>' +
+            '</div>';
+          }).join("");
+
+      return '<div class="person-card">' +
+        '<div class="person-header">' +
+          '<div class="person-header-left">' +
+            '<div class="person-avatar">' + escHtml(person.name.charAt(0).toUpperCase()) + '</div>' +
+            '<div>' +
+              '<div class="person-name">' + escHtml(person.name) + '</div>' +
+              '<div class="person-total">Balance: <span>' + fmt(total) + '</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="person-header-right">' +
+            '<button class="del-person-btn" onclick="deletePerson(' + pi + ')">Remove</button>' +
+          '</div>' +
+        '</div>' +
+        '<div class="txn-input-row">' +
+          '<input type="text" id="desc-' + pi + '" class="txn-desc-input" placeholder="Note (optional)" />' +
+          '<input type="number" id="amt-' + pi + '" placeholder="Amount" min="0" />' +
+          '<button class="btn btn-add-txn" onclick="addTransaction(' + pi + ', \'deposit\')">+ Add</button>' +
+          '<button class="btn btn-sub-txn" onclick="addTransaction(' + pi + ', \'withdraw\')">− Use</button>' +
+        '</div>' +
+        '<div class="txn-list">' + txnRows + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  // Enter key support on auth
+  document.addEventListener("keydown", function(e) {
+    if (e.key !== "Enter") return;
+    if (!document.getElementById("loginBox").classList.contains("hidden")) login();
+    else if (!document.getElementById("signupBox").classList.contains("hidden")) signup();
+  });
+</script>
+</body>
+</html>
