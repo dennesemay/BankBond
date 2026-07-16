@@ -66,5 +66,6 @@ This project is built for simplicity and demos, not production-grade security:
 - Passwords are stored and compared as **plain text** in the database — do not reuse sensitive passwords.
 - The Firebase config (including API key) is exposed client-side, which is normal for Firebase web apps, but your **database security rules** are what actually protect the data — make sure they're locked down before deploying publicly.
 
-#License 
+License
+
 Mit
